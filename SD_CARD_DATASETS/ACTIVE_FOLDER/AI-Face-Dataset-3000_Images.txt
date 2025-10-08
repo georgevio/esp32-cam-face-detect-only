@@ -1,0 +1,9 @@
+Copy the images of this folder to a file named ACTIVE_FOLDER, and run the esp32-cam-client. it will automatically read all png files inside the ACTIVE_FOLDER and store the logs in logs folder. Compare with existing logs there.
+
+49 images from AI-Fae-Dataset-3000_images
+from https://www.kaggle.com/datasets/shavaizbutt/ai-face-dataset-3000-images
+
+Run initial tests with this 49 images dataset to compare logs with the stored logs here.
+
+to resize them (crucial for esp32-cam)
+pngquant --quality=65-80 --ext -quant.png *.png

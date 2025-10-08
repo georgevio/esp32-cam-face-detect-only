@@ -1,0 +1,73 @@
+I (237545) STATS_LOGGER: Config #1 (S:0.01 N:0.70 M:24): Detected 47/48 (97.92%) | Avg Time: 3.97 sec
+I (237555) STATS_LOGGER: Total Application Runtime: 232.50 seconds
+I (237615) STATS_LOGGER: Parallelism: ON
+I (237615) STATS_LOGGER: Average CPU Usage -> FaceDet: 85.12%, SD_Card: 32.75%, Core0_Idle: 11.65%, Core1_Idle: 64.92%
+I (237615) OFF_PROC: --- FINAL DIAGNOSTICS ---
+I (237625) OFF_PROC: --- STACK HIGH WATER MARKS ---
+I (237625) OFF_PROC: Task 'sd_card_task': Stack High Water Mark: 404 bytes
+I (237635) OFF_PROC: Task 'IDLE0': Stack High Water Mark: 1004 bytes
+I (237635) OFF_PROC: Task 'IDLE1': Stack High Water Mark: 948 bytes
+I (237645) OFF_PROC: Task 'main': Stack High Water Mark: 1876 bytes
+I (237655) OFF_PROC: Task 'tiT': Stack High Water Mark: 1864 bytes
+I (237655) OFF_PROC: Task 'ipc0': Stack High Water Mark: 524 bytes
+I (237665) OFF_PROC: Task 'Tmr Svc': Stack High Water Mark: 1596 bytes
+I (237665) OFF_PROC: Task 'face_sender_tas': Stack High Water Mark: 5804 bytes
+I (237675) OFF_PROC: Task 'esp_timer': Stack High Water Mark: 3260 bytes
+I (237685) OFF_PROC: Task 'wifi': Stack High Water Mark: 4360 bytes
+I (237685) OFF_PROC: Task 'ipc1': Stack High Water Mark: 516 bytes
+I (237695) OFF_PROC: Task 'sys_evt': Stack High Water Mark: 2364 bytes
+I (237705) OFF_PROC: --- Finished SD works. Task deleted ---
+
+-----------------------------------------------------------------------------
+
+I (271215) STATS_LOGGER: Config #1 (S:0.01 N:0.70 M:24): Detected 47/48 (97.92%) | Avg Time: 3.58 sec
+I (271215) STATS_LOGGER: Total Application Runtime: 266.60 seconds
+I (271275) STATS_LOGGER: Parallelism: OFF
+I (271285) STATS_LOGGER: Average CPU Usage -> FaceDet: 70.90%, SD_Card: 22.04%, Core0_Idle: 97.02%, Core1_Idle: 6.02%
+I (271285) OFF_PROC: --- FINAL DIAGNOSTICS ---
+I (271285) OFF_PROC: --- STACK HIGH WATER MARKS ---
+I (271295) OFF_PROC: Task 'sd_card_task': Stack High Water Mark: 212 bytes
+I (271295) OFF_PROC: Task 'IDLE0': Stack High Water Mark: 956 bytes
+I (271305) OFF_PROC: Task 'IDLE1': Stack High Water Mark: 948 bytes
+I (271315) OFF_PROC: Task 'main': Stack High Water Mark: 1876 bytes
+I (271315) OFF_PROC: Task 'tiT': Stack High Water Mark: 1864 bytes
+I (271325) OFF_PROC: Task 'Tmr Svc': Stack High Water Mark: 1596 bytes
+I (271325) OFF_PROC: Task 'ipc1': Stack High Water Mark: 516 bytes
+I (271335) OFF_PROC: Task 'face_sender_tas': Stack High Water Mark: 5596 bytes
+I (271345) OFF_PROC: Task 'wifi': Stack High Water Mark: 4360 bytes
+I (271345) OFF_PROC: Task 'esp_timer': Stack High Water Mark: 3228 bytes
+I (271355) OFF_PROC: Task 'sys_evt': Stack High Water Mark: 2364 bytes
+I (271355) OFF_PROC: Task 'ipc0': Stack High Water Mark: 524 bytes
+I (271365) OFF_PROC: --- Finished SD works. Task deleted ---
+
+-----------------------------------------------------------------------------------------------------------------
+Single-core simplicity vs multi-core efficiency.
+
+With Parallelism OFF, the system seems bottlenecked. Most of the work is executed into Core 1 (6% idle), while Core 0 was almost completely unused (97% idle). While the average time to perform the AI inference on an image was faster (3.58s), the total time to process the entire images dataset was 266.6 seconds.
+
+With Parallelism ON, the system shows a significant performance gain. CPU cores are balanced and engaged, sharing the workload. Core 0, where the AI task is running, was almost fully utilized (12% idle), while Core 1 handled pre-processing and had more free time (65% idle). The average AI inference time for a single image is slightly slower (3.97s) due to shared memory contention, but the total processing time is reduced to 232.5 seconds.
+
+Hence, enabling parallelism shows a 12.8% speed improvement for the same dataset processing task, demonstrating performance and efficient use of the dual-core hardware.
+
+
++---------------------+--------------------------------------+----------------------------------------+
+| Metric              | Parallelism OFF                      | Parallelism ON                         |
++---------------------+--------------------------------------+----------------------------------------+
+| Total Time to 
+| Process Images   	  | 266.60 seconds                       | 232.50 seconds (12.8% Faster)          |
+|---------------------|--------------------------------------|----------------------------------------|
+| Average AI Inference 
+| Time      		  | 3.58 seconds / image                 | 3.97 seconds / image                   |
+|---------------------|--------------------------------------|----------------------------------------|
+| CPU Core Usage      | Highly Unbalanced:                   | Well Balanced:                         |
+|                     |   Core 0: 97.02% Idle                |   Core 0: 11.65% Idle                  |
+|                     |   Core 1:  6.02% Idle                |   Core 1: 64.92% Idle                  |
+|---------------------|--------------------------------------|----------------------------------------|
+| Pros                | - Simpler execution flow.            | - Significantly faster overall.        |
+|                     | - Slightly faster individual         | - Efficiently uses both CPU cores.     |
+|                     |   inference step.                    | - Higher system throughput.            |
+|---------------------|--------------------------------------|----------------------------------------|
+| Cons                | - Wastes an entire CPU core.         | - Minor slowdown on individual steps   |
+|                     | - Much slower for batch processing.  |   due to memory bus contention.        |
++---------------------+--------------------------------------+----------------------------------------+
+
